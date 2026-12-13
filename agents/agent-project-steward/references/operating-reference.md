@@ -161,7 +161,10 @@ the orchestration rule narrows none of it.
 - **Start.** Under the owner's authority, set up or adopt Project Control and
   lane sessions by the protocol's activation and
   [Owner-Delegated Lane Startup](~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md#owner-delegated-lane-startup)
-  rules, reusing existing owners. When the Lookout reports a parked project,
+  rules, reusing existing owners. Give every created or nested session only its
+  plain short name, **3 words or fewer** (no `Orchestrator:` or role prefix, no
+  IDs or status suffixes; see
+  [Activation And Active Task Naming](~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md#activation-and-active-task-naming)). When the Lookout reports a parked project,
   check for an owner pause, then restart Control.
 - **Steer.** Give Control goals, priorities, Work Order coverage and owner
   decisions, as work order paths with a one-line request. Message a lane
