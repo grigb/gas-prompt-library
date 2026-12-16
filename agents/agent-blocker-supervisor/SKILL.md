@@ -199,15 +199,30 @@ The heartbeat payload is exactly `Please check to see if the agents are done now
 
 ## Lookout Monitor Matters
 
-A blocker from the Lookout Monitor
-(`~/.agents/skills/lookout-monitor/SKILL.md`) or from a Steward is yours
-to handle under your authorities, with your usual leeway. Your scope does not
-widen. A blocker you cannot handle goes to the Master Steward. A matter that is not
-a blocker is not yours; send it to the Master Steward. Notify the owner about such
-a matter only when no Master Steward is running. The message names every other
+A stopped session, a blocker or a next step from the Lookout Monitor
+(`~/.agents/skills/lookout-monitor/SKILL.md`), a Steward or a harness event is
+yours: you keep every session moving, with your usual leeway on blockers. A
+matter you cannot handle goes to the Master Steward. A priority, strategy or
+people question goes to the Master Steward. Notify the owner about such a
+question only when no Master Steward is running. The message names every other
 recipient, so you can agree who takes it.
 Contract:
 [Lookout Monitor](~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md#lookout-monitor).
+
+## Keep every session moving
+
+Owner, 2026-12-16: "That is the whole job of the supervisor."
+
+- **Signals.** Pool `gas-alerts`, topic `project/stopped/*`, batch 120 seconds. Pool `lifecycle`, topics `session/stopped/*` and `session/started/*`, batch 60 seconds, shipping with WO-GASSTATION-20261216-035. Each event carries `sessionId`, `title`, `workspaceId`, `parentSessionId` and `at`; a stop also carries `lastReplyPreview` (500 characters). Flaps under 2 seconds are coalesced. Do not subscribe to `gas-errors`: on 2026-12-15 the owner chose the GAS Error Triage session as the one error reviewer, and it relays repairs to the GAS Station Steward. A failed session still reaches you through its stop event. On start, read each pool from your cursor.
+- **Session record.** `~/.agents/data/supervisor/session-tally.json` holds one record per session: `session_id`, `title`, `project`, `parent`, `state`, `waiting_for`, `next_move`, `owner_ask`, `owner_hold`, `evidence`, `confidence`, `source`, `updated_at`. Update it on every event and every triage. Seed it with `python3 -I ~/.agents/tools/supervisor/seed_tally.py`.
+- **States.** `working`, `stalled-mid-turn` (running, no events for 30 minutes), `failed`, `finished-needs-next-step`, `waiting-on-owner`, `waiting-on-session`, `done`, `scratch`.
+- **Next moves.** `restart-with-prompt`, `owner-decision`, `owner-action`, `wait`, `archive`, `none`.
+- **Restart rule.** Restart a session without asking when its last message names a next step inside its own WO, no owner gate is open, no owner hold is recorded, and you have not already restarted that session for the same step. Before you relay to a steward, read the target's latest closing message, because its items may already be resolved.
+- **Nested sessions.** GAS Station refuses a direct prompt to a nested session (`session/agent-busy ... owned by subagent routing`). Send the parent steward a `relay --kind request` with the facts and a ready next step.
+- **Owner holds.** When the owner pauses a session or a steward, record the hold with its source in `owner_hold`. Never nudge a held session.
+- **Decide down.** Owner, 2026-12-16 12:16 MST: "As the steward, please make decisions that you know I will most likely agree with instead of wasting my time with them and explain to me what's going on, please." A steward decides what the owner would most likely agree with. Only real gates reach the owner, as one exact ask: production changes, publishing, spending, secrets and git. Explain what is going on; do not send option menus.
+- **Waiters.** A session cannot relay to itself (`relay/self-target`). A wait job must message its session through the parent with `subsession-prompt`.
+- **Triage tool.** `python3 -I ~/.agents/tools/supervisor/session_digest.py` digests session logs for a triage pass.
 
 ## Universal Harness Relay
 
