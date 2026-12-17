@@ -211,6 +211,8 @@ Contract:
 
 ## Keep every session moving
 
+Frugality first (owner, 2026-12-17): one-hour stop digests, judge from previews, one-line replies for routine digests, and a fresh Supervisor session when the context grows. Practices, digest handling, waking nested sessions, message rules, known GAS Station faults and the restart procedure: `references/session-watch.md`. Tools: `~/.agents/tools/supervisor/README.md`.
+
 Owner, 2026-12-16: "That is the whole job of the supervisor."
 
 - **Signals.** Pool `lifecycle`, topic `session/stopped/*` (subscribe with `--topic`, not `--topics`), batch 60 seconds, live since 2026-12-16 (WO-GASSTATION-20261216-035). Not pool `gas-alerts`: its project-stopped alert lists the Supervisor's own workspace, so it woke the Supervisor in a loop every 2 minutes on 2026-12-16; subscribe again only after GAS Station stops waking a subscriber about its own workspace. Each event carries `sessionId`, `title`, `workspaceId`, `parentSessionId` and `at`; a stop also carries `lastReplyPreview` (500 characters). Flaps under 2 seconds are coalesced. Do not subscribe to `gas-errors`: on 2026-12-15 the owner chose the GAS Error Triage session as the one error reviewer, and it relays repairs to the GAS Station Steward. A failed session still reaches you through its stop event. On start, read each pool from your cursor.
