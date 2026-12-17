@@ -15,7 +15,8 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 
 ## 1. Signals
 
-- Subscribe once: `node "$DSH_WORKSPACE_SESSIONS_CLI" pool-subscribe --pool lifecycle --session-id <Supervisor id> --topic "session/stopped/*" --batch-seconds 3600`. The flag is `--topic` (singular); `--topics` is rejected.
+- Always use the fallback form when calling the Sessions CLI: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" <command>`. `DSH_WORKSPACE_SESSIONS_CLI` is unset in subscription agents, and `node "" <cmd>` exits 0 silently (SUP-019; upstream fix WO-053 in GAS Station's session-daemon lane).
+- Subscribe once: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" pool-subscribe --pool lifecycle --session-id <Supervisor id> --topic "session/stopped/*" --batch-seconds 3600`. The flag is `--topic` (singular); `--topics` is rejected.
 - Calling `pool-subscribe` again for the same session and topic updates the existing subscription in place and returns the same id. Never unsubscribe afterwards: on 2026-12-17 that removed the only subscription (SUP-017). Check with `pool-list`.
 - Each digest groups the stops in one window and wakes the Supervisor once. The Supervisor's own stops are not delivered to it.
 - Do not subscribe to `gas-errors`. The owner chose the GAS Error Triage session as the one error reviewer (2026-12-15). A failed session still reaches the Supervisor as a stop.
@@ -24,7 +25,7 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 
 ## 2. Handling one digest
 
-1. Top-level steward stops are usually routine. Read one only when it holds owner gates (to refresh the gate list) or is new to the session record.
+1. Top-level steward stops are usually routine. Read one only when a preview shows a new "waiting on you" ask (then send the Master Steward one line with the session id) or when the session is new to the session record.
 2. For every stop of a session that has a parent, run `python3 -I ~/.agents/tools/supervisor/stop_check.py --parents <id> ...`. "parent running" or "parent acted after child" means it was heard.
 3. When it says "PARENT HAS NOT ACTED", read both last replies: `stop_check.py <child> <parent> --chars 330`. Then classify the child:
    - Pause: it started a background run and will wake itself (launchers, pollers, "waiting for ALL.done"). No action, but note the risk in section 5.
@@ -37,7 +38,7 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 
 ## 3. Waking a session
 
-- A top-level session: `node "$DSH_WORKSPACE_SESSIONS_CLI" session-prompt --session-id <id> --prompt-file <file>`.
+- A top-level session: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" session-prompt --session-id <id> --prompt-file <file>`.
 - A nested session: `session-prompt` fails with `session/agent-busy ... owned by subagent routing`. Use `subsession-prompt --parent <its parent> --subsession <nested id> --delivery queue --text "..."`. This works for any nested session, including another steward's child.
 - Prefer the steward when the step involves a decision: `relay --to <steward> --kind request --hop 1 --delivery queue --subject ... --text-file ...`. A receipt id (`relay_...`) proves delivery; without one, say "not delivered".
 - To wait for a session to start without `sleep`, loop on `pool-hear --pool lifecycle --from-latest --no-advance --wait-ms 30000 --json` and look for `session/started/<id>`; give up after about 90 seconds.
@@ -50,15 +51,16 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 - Read the target's latest reply before relaying. A relay to GlobalAgentsSystem.com on 2026-12-16 was stale: all items were already done.
 - Check steward claims at the source: decision logs, work-order status, process lists. Some logs moved; for example, MyUM decisions live in the Universal Manifest decision log.
 - Never pass a steward's internal label or option number to the owner. Say what the option does. On 2026-12-17 "I recommend the trimmed release" made the owner think a new Universal Manifest version was planned (SUP-008).
-- When the owner answers a gate in the Supervisor session, relay his exact words with the Supervisor session id and seq. Most stewards check them at the source and act. Global Commit does not accept a relayed go (its run lock, SUP-009): tell the owner the exact line to type in the Global Commit session.
+- When the owner answers a gate in the Supervisor session, relay his exact words with the Supervisor session id and seq. Route owner commit requests to Global Commit by relay, quoted with session id and seq (owner, 2026-12-16 20:20 MST, Master Steward `session-149d2552-cf82-4f82-a3e5-40968943dfd7`, seq 33: "tell global commit session to do this work (remember this for next time)"). If Global Commit refuses a relayed owner commit under its run lock (SUP-009), notify the Master Steward to take the rule change to the owner.
 - Write long relay texts to files and send them in a plain loop. One command built from zsh variables was rejected without a reason (SUP-015).
+- When you hear an owner design ruling, relay it quoted with session id and seq to the steward that owns the brand, and save any chat screenshot in that project's `subtask-comms` folder (chat images live in a temporary folder).
 
 ## 5. Owner holds, gates and priorities
 
 - Before nudging a session, look at its recent owner messages for "stop" or "wait". The 2026-12-16 triage missed a SCRAP hold. Record holds in the session record and never nudge a held session.
-- Keep the owner's gate list in one place (the day's session-moves brief). Refresh it when a gate-holding steward stops, and before each full gate list read every top-level steward's latest "waiting on you" lines: on 2026-12-17 the list missed the UM Steward's v0.6.0 post question for eight hours (SUP-007). Remove items the owner answered elsewhere.
+- The Master Steward (`session-149d2552-cf82-4f82-a3e5-40968943dfd7`) owns the owner's gate list (`~/.agents/.dev/ai/briefs/2026-12-17-02-39-34Z-owner-gate-list.md`) and cross-project priorities (from the Priority Board). When a digest shows a new "waiting on you" ask, send the Master Steward one line with the session id; stop keeping gates in the Supervisor brief. When unsure whether parked work is inside the owner's top priorities, ask the Master Steward.
 - The owner sometimes works directly in a nested session. His typed messages carry `clientTimeZone` in `data.source`; relays and parent prompts do not. When his message is the last input in a nested session, tell its steward in one line (SUP-013).
-- Do not restart parked work outside the owner's top priorities (for example Grant Engine on 2026-12-16); record it and say so.
+- Do not restart parked work outside the owner's top priorities (for example Grant Engine on 2026-12-16); record it and say so, or check with the Master Steward.
 
 - "Running with no log events" is not proof of a stall. A session inside one long step writes nothing to its log until the step ends. On 2026-12-17 the Supervisor called the SCRAP spatial-client worker stalled after an hour of silence; it finished normally 12 minutes later. Ask its steward before calling a running session stalled.
 
