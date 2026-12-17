@@ -259,6 +259,7 @@ Use these sources; do not copy them into packets or records:
 This line belongs to the entrypoint's [Task-Only Guidance](../SKILL.md#task-only-guidance).
 
 After you accept a worker or session result, log one line with `~/.agents/tools/usage-management/scripts/log-outcome.py` (outcome; on `no`, the cause); do no analysis in the turn.
+Immediately after accepting a completed WO worker's result and logging its outcome, archive the worker's nested subsession via `cli.js archive-tree --session-id <childId> --cascade-children` (always passing an explicit `--session-id <childId>`, never omitting the target) unless reusing that exact worker for an active follow-up WO in the same turn. Archive one-shot probe/audit workers immediately after reading their output.
 
 ### Unknown faults
 
@@ -340,8 +341,10 @@ The owner writes "deploy lab fixes" in the Steward session.
    the deploy and a rollback ready.
 4. **Wait for the native completion event, or Control's note in the
    multi-session model.** Do not poll, run `curl`, tail logs
-   or read the lane's transcript. If nothing will wake the Steward, say that work
-   stops when the turn ends.
+   or read the lane's transcript. If nothing will wake the Steward, set a one-time
+   GAS Station automation task on the Steward's own session, per the role file's
+   "No timer or watcher sessions" rule; never a timer or watcher session or a
+   sleep-loop wait. If no automation task can do it, tell the owner.
 5. **Read the result.** PASS gives evidence paths for the live check, the deploy
    log and the rollback. FAIL gives the failing command and its output. The
    report will say the fixes are live, so run the one confirming command, for
@@ -763,7 +766,7 @@ Steward-owned wave, read
 and `~/.agents/docs/protocols/worker-closeout-assimilation.md` as applicable.
 These own immediate lifecycle/result records, terminal result assimilation,
 supported close/cleanup, missed-notice recovery and any authorized same-parent
-heartbeat. Steward schedules MUST use the role skill's `### Stalled scheduled waits`
+heartbeat. Steward schedules MUST use the [Stalled scheduled waits](#stalled-scheduled-waits)
 section and the heartbeat protocol's portable scheduled prompt, not its ordinary
 Worker literal. Load the section/procedure once per session and reuse them.
 Use native completion events first. A missing notice means unknown,
@@ -776,6 +779,22 @@ Workers. Never mutate a foreign heartbeat or use raw scheduler/database files.
 Configured coverage does not prove a successful wake. Read-only commands and
 bare-role activation do not create recovery automation. State actual unresolved
 work and recovery limits; keep unchanged, non-actionable recovery quiet.
+
+
+### Stalled scheduled waits
+
+Every authorized continuation/wait-recovery schedule MUST use the
+[portable scheduled prompt](~/.agents/docs/protocols/harness-native-worker-lifecycle-heartbeat.md#portable-scheduled-prompt)
+with absolute paths to this skill and current Steward state.
+Read this section and the shared
+[numbered recovery procedure](~/.agents/docs/protocols/harness-native-worker-lifecycle-heartbeat.md#stalled-scheduled-waits)
+once per session; retain guidance in continuity. Reread only on known change,
+explicit review or lost guidance, not every wake.
+Track each awaited session separately. At one hour, enumerate and apply the
+steps until resolved or a defined stop/escalation condition applies.
+Steward recovers its own waits and Workers; lane execution recovery stays with
+Control. This adds no lane polling, takeover, or new Steward timer. Update only
+your existing owned schedule; preserve pauses and the two-hour cutoff.
 
 
 ## Blocker Routing And Freshness

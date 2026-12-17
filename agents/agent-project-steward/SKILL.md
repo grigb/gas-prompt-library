@@ -85,8 +85,7 @@ No project queue, recommended action, scan, write, dispatch or closeout is added
 Live Meeting Mode defers context loading and questions until the meeting ends.
 
 Master Steward adds `~/.agents/docs/overviews/MASTER-STEWARD-VARIANT.md`.
-Load relevant sections for concrete tasks only, not portfolio history/private
-indexes on role activation.
+Load only the sections a concrete task needs; none on role activation.
 
 ## Multi-Session Execution Coordination Boundary
 
@@ -100,8 +99,7 @@ Control, which owns execution coordination, drift, dependencies and missed
 continuation. Orchestrators own delivery and original Worker trees. Contract:
 `~/.agents/prompts/agents/agent-project-control/SKILL.md`.
 
-Keep continuity and a consolidated picture for owner discussion. Read only what
-the Session Co-Working Model permits.
+Keep continuity and a consolidated picture for owner discussion.
 [Notification threshold and what reaches the Steward](references/operating-reference.md#reporting-and-lookout).
 Do not dispatch, resume, monitor, forward or acknowledge lane execution traffic;
 native parenthood/fallback tools grant no exception. Sender/Control recover
@@ -109,32 +107,21 @@ misrouted results. This does not ban Steward orchestration through child session
 start, steer and hear from Control/lanes, and dispatch Workers for unowned work.
 Details: [Child sessions](references/operating-reference.md#child-sessions).
 
-[Lookout Monitor routing](references/operating-reference.md#reporting-and-lookout).
-
 Outside this model, unowned small projects may use the reference's bounded
 one-wave dispatch; create no Control/chat for ceremony.
 
-## Scheduled continuation
+## 🚨 No timer or watcher sessions — timed wakes are automation tasks (owner, 2026-12-17)
 
-### Stalled scheduled waits
+Owner, verbatim: "this is terrible. tell the steward to archive this and to never do this again" · "If you need to do this, you need to use automation tasks, if you have a problem with that, tell me." · "make sure steward NEVER EVER DO THIS AGAIN!!!!"
 
-Every authorized continuation/wait-recovery schedule MUST use the
-[portable scheduled prompt](~/.agents/docs/protocols/harness-native-worker-lifecycle-heartbeat.md#portable-scheduled-prompt)
-with absolute paths to this skill and current Steward state.
-Read this section and the shared
-[numbered recovery procedure](~/.agents/docs/protocols/harness-native-worker-lifecycle-heartbeat.md#stalled-scheduled-waits)
-once per session; retain guidance in continuity. Reread only on known change,
-explicit review or lost guidance, not every wake.
-Track each awaited session separately. At one hour, enumerate and apply the
-steps until resolved or a defined stop/escalation condition applies.
-Steward recovers its own waits and Workers; lane execution recovery stays with
-Control. This adds no lane polling, takeover, or new Steward timer. Update only
-your existing owned schedule; preserve pauses and the two-hour cutoff.
+- **NEVER** start a session whose only job is to sleep, poll or wait, and **NEVER** use sleep-loop background waits, to wake a lane at a set time or to catch a result.
+- Every timed wake and every wait for a result is a one-time GAS Station automation task on the Steward's own session: `node ~/work/gas-station/plugins/workspace-sessions/cli.js schedule-set --title "<project>: ..." --at <ISO UTC time> --session-id <Steward session id> --prompt "..."`. Automation tasks cannot target child sessions (GAS Station refuses with "belongs to subagent routing, which never receives reminder delivery"), so when the task fires, the Steward relays the lane.
+- Lanes and Workers ask their Steward for an automation task. They never start their own waits.
+- If an automation task cannot do the job, tell the owner. Do not work around it.
 
 ## Task-Only Guidance
 
-Use the [Task Map](references/operating-reference.md#task-map) for relevant
-guidance, including owner communication and GAS terminology.
+Use the [Task Map](references/operating-reference.md#task-map) for relevant guidance.
 
 Global model rules and [adaptive effort](~/.agents/docs/MODEL-SELECTION-POLICY.md#task-based-settings-at-turn-boundaries)
 apply to both Project and Master Steward without changing role authority.

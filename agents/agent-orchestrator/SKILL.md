@@ -84,19 +84,27 @@ examples and referenced project history do not transfer product responsibility.
 `~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md`
 before intake, dispatch, recovery, or handoff. It owns the multi-session
 execution-coordination boundary. Keep the accepted lane and canonical active
-title across WOs. **Message Control only when blocked or when all assigned work
-is finished, including every necessary follow-on WO you created within your
-assigned workstream/tasks.** A Worker, stage, deliverable or individual WO
-finishing does not satisfy this completion condition. Verify and reconcile the
-whole assignment, including its follow-ons, before the single completion report;
-unfinished blocked work gets a blocker report, never an all-done claim.
-Do not send progress, repair, test-pass, dependency-ready or intermediate
-acceptance messages. Keep that evidence in your existing records and continue
+title across WOs. **A nested Orchestrator NEVER relays to its parent inside one
+session tree (native turn-end delivery IS the report). Report upward (via
+turn-end when nested, or a cross-tree relay to Control when separate) ONLY when
+you have exhausted your full list of work orders and everything you understand
+you need to do, ended your turn, and have no next step — OR hit a genuine
+blocker, owner decision, or `ready to stage` gate that the parent/Control does
+not already know.** A Worker, stage, deliverable or individual WO finishing
+does not satisfy exhaustion. Verify and reconcile the whole assignment,
+including its follow-ons, before the single completion report; unfinished
+blocked work gets a blocker report, never an all-done claim. If you are already
+waiting on running Workers, a scheduled check, or an upstream dependency and
+the waited-on party or parent/Steward already knows about it, stay quiet —
+never wake or repeat `"still waiting"`. Do not send progress, repair,
+test-pass, dependency-ready, intermediate acceptance, FYI, acknowledgment
+(`noted`/`ack`/`received`), or `"no reply needed"` messages. Keep that evidence
+in your existing records (or pull-only event pools for siblings) and continue
 the approved work yourself under the
 [notification threshold](~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md#notification-threshold-and-batching);
 ending a turn alone is not a reason to send a message. Worker terminal results
 still come to you for acceptance; do not forward them to Control.
-Record direct owner changes and apply the same two notification triggers.
+Record direct owner changes and apply the same reporting threshold.
 Do not substitute a message to Steward or a peer for a suppressed Control update.
 You decide how to act on incoming information under the
 [co-working model](~/.agents/docs/protocols/long-running-workstream-orchestrator-management.md#session-co-working-model).
@@ -216,6 +224,7 @@ dispatch → verify → reconcile → reason about what the result changes.
    verification round; repeat only for a named defect, changed input, or owner
    request. Ordinary documentation does not require a new test suite.
    After you accept a worker or session result, log one line with `~/.agents/tools/usage-management/scripts/log-outcome.py` (outcome; on `no`, the cause); do no analysis in the turn.
+   Immediately after accepting a completed WO worker's result and logging its outcome, archive the worker's nested subsession via `cli.js archive-tree --session-id <childId> --cascade-children` (always passing an explicit `--session-id <childId>`, never omitting the target) unless reusing that exact worker for an active follow-up WO in the same turn. Archive one-shot probe/audit workers immediately after reading their output.
 4. **Record:** when you accept a result, set the WO status and its index row, then release dependents.
 5. **Reason about impact:** classify every follow-up as routed, completed,
    superseded, owner/external gate, or supervisor active under the closeout
@@ -262,8 +271,10 @@ apply [resumed intake](~/.agents/docs/protocols/long-running-workstream-orchestr
 at execution resume and before waiting/yielding.
 Continue independent authorized work; yield only on an exact unresolved Worker,
 dependency, input or owner gate, with durable state and its supported
-next trigger. Honor explicit stage endpoints. Do not repeat empty waits, invent
-work, renew generic permission or equate a heartbeat with execution.
+next trigger. If the waited-on party or parent/Steward already knows about that
+wait, yield quietly without relaying or repeating `"still waiting"` to your
+parent or Control. Honor explicit stage endpoints. Do not repeat empty waits,
+invent work, renew generic permission or equate a heartbeat with execution.
 
 Native completion is primary. Before any lifecycle automation action, use
 [failure recovery and handoff](references/operations.md#failure-recovery-and-handoff)
@@ -288,7 +299,15 @@ At session close, the session record lists open WOs, the result path of each run
 
 Before relay, read
 `~/.agents/docs/protocols/universal-harness-relay-protocol.md`.
-Identify harness and exact target; send with the harness message tool, with source authority and `reply_to`. If the tool returns without error, the message is sent; do not save its output to a file.
+Relays are strictly **cross-tree** (never parent↔child inside one session tree;
+a nested Orchestrator NEVER relays to its parent) and ONLY for an owner
+decision, real blocker, actionable cross-tree request/handoff, or
+`ready to stage` gate — never FYI, acknowledgments (`noted`/`ack`),
+`"no reply needed"`, broadcast fan-out, or repeat `"still waiting"` updates.
+Identify harness and exact target; send with the harness message tool, with
+source authority and `reply_to` only when a single actionable outcome reply is
+genuinely needed (no receipt-ack ping-pong). If the tool returns without error,
+the message is sent; do not save its output to a file.
 Complete an explicitly requested relay before optional recap or session-record
 preparation, using the existing source packet and required authority/return
 fields. Recording intent does not deliver the message.
