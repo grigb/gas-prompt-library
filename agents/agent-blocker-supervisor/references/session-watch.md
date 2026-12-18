@@ -88,7 +88,7 @@ Open problems and their status live in `~/.agents/.dev/ai/supervisor/PROBLEM-REG
 
 ## 8. Full sweep (triage)
 
-For a whole-system sweep, use `~/.agents/tools/supervisor/session_digest.py` with a lanes file and read-only workers, as in WO-GAS-20261216-001 (five lanes, about 90 sessions, Opus at medium). Workers classify each session into: working, stalled-mid-turn, failed, finished-needs-next-step, waiting-on-owner, waiting-on-session, done, scratch. Workers must also check owner messages for holds.
+For a whole-system sweep, use `~/.agents/tools/supervisor/session_digest.py` with a lanes file and read-only workers, as in WO-GAS-20261216-001 (five lanes, about 90 sessions, the `judgment` kind at medium effort). Workers classify each session into: working, stalled-mid-turn, failed, finished-needs-next-step, waiting-on-owner, waiting-on-session, done, scratch. Workers must also check owner messages for holds.
 
 For the idle sessions only, run `python3 -I ~/.agents/tools/supervisor/idle_scan.py` (about 10 seconds for 170 sessions). It writes one row per idle session with its root project, parent, idle hours, session-record state, last reply, and whether the owner's own typed message is the last input. Read it in this order:
 1. Orphans (the parent no longer exists): finished long ago; propose archiving.
