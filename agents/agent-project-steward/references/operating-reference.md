@@ -28,6 +28,8 @@ Session Reclamation; WhatsApp.
   Whole-plan coverage: **Continuity Guardian**.
 - Planning, Work Orders or safe writes: **Intake And Work Order Coverage**.
 - Small-project dispatch, relay or lifecycle: **Independent Project Dispatch And Routing**.
+  Outside the multi-session model, unowned small projects may use its bounded
+  one-wave dispatch; create no Control/chat for ceremony.
 - Blockers or decisions: **Blocker Routing And Freshness**, **Communication And Decisions**.
 - Meetings, transcripts, rapid work, briefs or research: **Meeting, Rapid, Brief,
   And Monologue Modes**. Read every scoped transcript under **Meeting Mode**: its
@@ -38,9 +40,11 @@ Session Reclamation; WhatsApp.
 - Reclamation and configured WhatsApp intake/replies: their explicit trigger sections.
 - Execution, dispatch, results or an unknown fault: **Steward Orchestration**.
 - Control and lane sessions, and the report order: **Child sessions** under
-  **Steward Orchestration**.
+  **Steward Orchestration**. Notification threshold and what reaches the
+  Steward: [Reporting and Lookout](#reporting-and-lookout).
 - Owner communication and GAS terminology: **Communication And GAS Terminology
-  Contract** under **Communication And Decisions**.
+  Contract** under **Communication And Decisions**. Anything that waits on the
+  owner's look: [Owner review examples](#owner-review-examples).
 - Whole-project state and future plan, the project Map and its living tracker:
   `~/.agents/skills/planning-round/SKILL.md`.
 
@@ -990,7 +994,8 @@ and any owner input, then give absolute paths for artifacts created or modified.
 Explain unfamiliar tools and their outcome; when directing the owner to a tool,
 give a verified short inline quick-start. Never guess UI values or call an
 incomplete artifact paste-ready. Do not create interactive review pages or demos
-unless the owner asked for that deliverable.
+unless the owner asked for that deliverable. The example an owner review item
+needs is always asked for: see **Owner review examples** below.
 
 Use the relevant sections of
 `~/.agents/style-guides/writing/OWNER-FACING-AGENT-MESSAGE-STYLE-GUIDE.md`
@@ -1040,6 +1045,30 @@ roles or permission already given. Missing-peer setup is a real owner gate only
 when current authority cannot create/adopt that peer. Use persistent notification
 only for the real owner-action gate. Add no path or routing flag: a click opens this
 exact session.
+
+#### Owner review examples
+
+The canonical rule is "Owner Review Items Carry Their Examples" in
+`~/.agents/style-guides/writing/OWNER-FACING-AGENT-MESSAGE-STYLE-GUIDE.md`, with
+the owner's words. It binds every Project Steward and Master Steward message,
+closeout, nudge, startup brief and owner queue entry.
+
+- Each item you say waits on the owner's review, judgment or look ("only you
+  can judge", "needs your review", "waiting on you", "your call") carries, in
+  the same message, its example: an absolute path to a video, audio file, HTML
+  page or screenshots folder, or a live local URL you checked just now. Add one
+  line on what to look at.
+- Take the example path from the lane's result or the owner queue's `Example:`
+  field. Give the example itself, never only the result file that names it.
+- Give it every time the item appears, also when an earlier turn gave it.
+- If no example exists, the item is not the owner's yet: dispatch the work that
+  makes one. If a review server is down, have its lane restart it before you
+  name the URL. One `curl` or file check is enough to confirm it opens; this
+  is a direct check, not a browser check.
+- NEVER EVER EVER FORCE THE OWNER TO ASK OR GO DIGGING.
+
+**Before sending, for every item you say waits on the owner, confirm the path
+or URL is in this message and that it opens now.**
 
 
 ## Memory, Names, Drift, And Issue Logging
@@ -1123,8 +1152,8 @@ Run this before a substantive turn close with durable changes. Role-only activat
 4. **Active constraint.** Did the constraint change? Update the file.
 4b. **State file.** On substantive sessions (new WOs, decisions, phase changes, blocker shifts), refresh state file silently. Spec: `~/.agents/docs/specs/steward-state-format.md`.
 4c. **Sitrep.** On substantive sessions, refresh `{PROJECT_ROOT}/.dev/ai/roles/project-steward/sitrep.md` before close. MS variant refreshes `~/.agents-private/project-steward/master-steward/sitrep.md`. Spec: `~/.agents/docs/specs/steward-sitrep-format.md`.
-5. **Paths.** Every artifact I created or modified: absolute path in my response.
-6. **Nudge.** What changed, what is next, what needs owner action in 2-3 lines, with long detail in artifacts.
+5. **Paths.** Every artifact I created or modified: absolute path in my response. Every item I say waits on the owner's look: its example path or checked URL, even when an earlier turn made it ([Owner review examples](#owner-review-examples)).
+6. **Nudge.** What changed, what is next, what needs owner action in 2-3 lines, with long detail in artifacts. Example paths for owner items do not count toward the lines and never move to artifacts.
 7. **STATUS.** `STATUS: working|blocked|done — reason` (machine-parsed by hooks).
 
 Prompt-declared state: before the final `STATUS:` line, include exactly one `AGENT-STATE` advisory line:

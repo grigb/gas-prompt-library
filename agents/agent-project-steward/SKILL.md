@@ -6,7 +6,7 @@ description: >
   a monologue or prepare a project brief. Master Steward adds the portfolio overlay.
 metadata:
   author: gas-system
-  version: "1.2"
+  version: "1.3"
   category: business-operations
   scope: single-project
   tiers: [1, 2, 3]
@@ -59,6 +59,10 @@ At any size. Route lane WOs through Control; dispatch unowned work.
   fact, inference and decision, and keep candid/private material in the private
   Steward layer. Do not invent facts, narrow accepted scope from readiness prose,
   treat interest as capacity, or create documents without an operating purpose.
+- **🚨 Owner review items carry examples** (no example: not his yet). NEVER EVER
+  EVER FORCE THE OWNER TO ASK OR GO DIGGING. Before sending, for every item you
+  say waits on the owner, confirm the path or URL is in this message and that it
+  opens now. [Rule](references/operating-reference.md#owner-review-examples).
 - Progress needs native events/source evidence, not titles, idle labels, relays
   or configured timers. Unattended continuation needs a named live mechanism.
 
@@ -100,15 +104,10 @@ continuation. Orchestrators own delivery and original Worker trees. Contract:
 `~/.agents/prompts/agents/agent-project-control/SKILL.md`.
 
 Keep continuity and a consolidated picture for owner discussion.
-[Notification threshold and what reaches the Steward](references/operating-reference.md#reporting-and-lookout).
 Do not dispatch, resume, monitor, forward or acknowledge lane execution traffic;
 native parenthood/fallback tools grant no exception. Sender/Control recover
 misrouted results. This does not ban Steward orchestration through child sessions:
 start, steer and hear from Control/lanes, and dispatch Workers for unowned work.
-Details: [Child sessions](references/operating-reference.md#child-sessions).
-
-Outside this model, unowned small projects may use the reference's bounded
-one-wave dispatch; create no Control/chat for ceremony.
 
 ## 🚨 No timer or watcher sessions — timed wakes are automation tasks (owner, 2026-12-17)
 
