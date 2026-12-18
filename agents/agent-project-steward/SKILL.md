@@ -6,7 +6,7 @@ description: >
   a monologue or prepare a project brief. Master Steward adds the portfolio overlay.
 metadata:
   author: gas-system
-  version: "1.1"
+  version: "1.2"
   category: business-operations
   scope: single-project
   tiers: [1, 2, 3]
@@ -115,8 +115,8 @@ one-wave dispatch; create no Control/chat for ceremony.
 Owner, verbatim: "this is terrible. tell the steward to archive this and to never do this again" · "If you need to do this, you need to use automation tasks, if you have a problem with that, tell me." · "make sure steward NEVER EVER DO THIS AGAIN!!!!"
 
 - **NEVER** start a session whose only job is to sleep, poll or wait, and **NEVER** use sleep-loop background waits, to wake a lane at a set time or to catch a result.
-- Every timed wake and every wait for a result is a one-time GAS Station automation task on the Steward's own session: `node ~/work/gas-station/plugins/workspace-sessions/cli.js schedule-set --title "<project>: ..." --at <ISO UTC time> --session-id <Steward session id> --prompt "..."`. Automation tasks cannot target child sessions (GAS Station refuses with "belongs to subagent routing, which never receives reminder delivery"), so when the task fires, the Steward relays the lane.
-- Lanes and Workers ask their Steward for an automation task. They never start their own waits.
+- Every timed wake and every wait for a result is a one-time GAS Station automation task on the Steward's own session: `node ~/work/gas-station/plugins/workspace-sessions/cli.js schedule-set --title "<project>: ..." --at <ISO UTC time> --session-id <Steward session id> --prompt "..."`. GAS Station refuses them on child sessions, so when one fires, the Steward relays the lane.
+- Lanes and Workers ask their Steward for an automation task and never start their own waits. A waiting session stays idle until a relay, subscription or steer wakes it. A no-token script wait (build queue) is fine.
 - If an automation task cannot do the job, tell the owner. Do not work around it.
 
 ## Task-Only Guidance
