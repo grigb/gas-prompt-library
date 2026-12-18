@@ -8,7 +8,7 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 
 - Every wake re-reads the whole Supervisor conversation, so cost grows with each wake and with the session's length. Fewer wakes and a short session matter most.
 - Digest window: 3600 seconds, the maximum. Steward relays still wake the Supervisor at once, so urgent items are not delayed. The digest is only the safety net for silent stalls.
-- Judge from the reply previews in the digest. Run a tool only when a preview does not settle the case: a nested worker's finish that its parent has not acted on, a failed turn, or a new owner ask.
+- Judge from the reply previews in the digest. Run a tool only when a preview does not settle the case: a nested worker's finish that its parent has not acted on, a failed turn, or a new owner ask. Note: an errored turn repeats the *previous* turn's `lastReplyPreview` in the stop event — if a session stops repeatedly with the exact same preview (e.g., `GAS Error Triage` on 2026-12-17 hitting Claude's weekly limit), inspect `turn/end` with `stop_check.py`.
 - A routine digest gets a one-line reply, or "No action needed.", with no tool calls and no restating of the events.
 - When the Supervisor session grows large, start a fresh Supervisor session. All state is on disk: this file, the problem register, the session record (`~/.agents/data/supervisor/session-tally.json`) and the day's brief.
 - Measure before building. WO-GASSTATION-20261216-041 (sorting stops inside the plugin) starts only if hourly digests still cost too much.
@@ -41,6 +41,8 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 - A top-level session: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" session-prompt --session-id <id> --prompt-file <file>`.
 - A nested session: `session-prompt` fails with `session/agent-busy ... owned by subagent routing`. Use `subsession-prompt --parent <its parent> --subsession <nested id> --delivery queue --text "..."`. This works for any nested session, including another steward's child.
 - Prefer the steward when the step involves a decision: `relay --to <steward> --kind request --hop 1 --delivery queue --subject ... --text-file ...`. A receipt id (`relay_...`) proves delivery; without one, say "not delivered".
+- To make a running session act now, use `--delivery steer --wake` (relay) or `--delivery steer` (subscription or `subsession-prompt`). A relay text containing "no reply needed" goes to the passive mailbox and wakes nobody; check the receipt says `wokeTarget=true`. Messages to the Master Steward that need action go by steer (owner, 2026-12-17). Exception until SUP-023 is fixed: a steer into a Claude session that is running cancels its current command. Send `--delivery queue --wake` to a running Claude session, and steer only when the target is idle.
+- Whole-project stops belong to the Master Steward (`gas-alerts` `project/stopped/*`, steer): `~/.agents/docs/protocols/master-steward-project-keepalive.md`. Do not wake a project only because all its sessions are idle.
 - To wait for a session to start without `sleep`, loop on `pool-hear --pool lifecycle --from-latest --no-advance --wait-ms 30000 --json` and look for `session/started/<id>`; give up after about 90 seconds.
 
 ## 4. Message rules
