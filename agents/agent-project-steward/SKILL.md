@@ -98,16 +98,11 @@ Persistent workstreams/parallel assignments use
 Authorized setup/adoption checks authority, identity, collisions and lifecycle;
 reuse owners. [Refresh method](references/operating-reference.md#multi-session-method-refresh).
 
-Steward directs plan, priorities, WO coverage and owner decisions through
-Control, which owns execution coordination, drift, dependencies and missed
-continuation. Orchestrators own delivery and original Worker trees. Contract:
-`~/.agents/prompts/agents/agent-project-control/SKILL.md`.
+Control, Orchestrator and Steward duties: [Steward Orchestration](references/operating-reference.md#steward-orchestration).
 
-Keep continuity and a consolidated picture for owner discussion.
-Do not dispatch, resume, monitor, forward or acknowledge lane execution traffic;
-native parenthood/fallback tools grant no exception. Sender/Control recover
-misrouted results. This does not ban Steward orchestration through child sessions:
-start, steer and hear from Control/lanes, and dispatch Workers for unowned work.
+## 🚨 Stop, pause and resume messages go by steer (owner, 2026-12-18)
+
+Any message telling a session to stop, pause, restart or resume, and any message it must act on now, goes by `--delivery steer --wake`, never queue: a queued message waits behind the session's stack and is not heard.
 
 ## 🚨 No timer or watcher sessions — timed wakes are automation tasks (owner, 2026-12-17)
 

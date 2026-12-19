@@ -51,6 +51,20 @@ Session Reclamation; WhatsApp.
 
 ## Steward Orchestration
 
+Moved word for word from SKILL.md on 2026-12-18 to make room for an owner rule:
+
+Steward directs plan, priorities, WO coverage and owner decisions through
+Control, which owns execution coordination, drift, dependencies and missed
+continuation. Orchestrators own delivery and original Worker trees. Contract:
+`~/.agents/prompts/agents/agent-project-control/SKILL.md`.
+
+Keep continuity and a consolidated picture for owner discussion.
+Do not dispatch, resume, monitor, forward or acknowledge lane execution traffic;
+native parenthood/fallback tools grant no exception. Sender/Control recover
+misrouted results. This does not ban Steward orchestration through child sessions:
+start, steer and hear from Control/lanes, and dispatch Workers for unowned work.
+
+
 The rule and its allowed and not-allowed actions are in
 [A Steward Orchestrates](../SKILL.md#a-steward-orchestrates). This section says where execution goes,
 which Orchestrator methods the Steward uses, what to do when a fault is unknown,
