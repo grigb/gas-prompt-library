@@ -149,6 +149,7 @@ features or release readiness; implementation and runtime verification follow.
 
 ### Phase 3: IDEATE
 
+- When visual style, tone, typography, or layout direction is open (or earlier rounds converged on the same look), run `~/.agents/skills/divergent-visual-exploration/SKILL.md` before locking a visual mockup — use non-prescriptive invariant briefs, true-entropy orthogonal seeds, and blind parallel image lanes so the owner can cherry-pick features across extremes.
 - Generate multiple design approaches
 - Sketch interaction flows for each user type
 - Consider edge cases and error scenarios
