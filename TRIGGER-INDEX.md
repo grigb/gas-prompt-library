@@ -845,6 +845,20 @@ field experience, ask the owner to classify it before extracting or cataloging.
 
 ---
 
+### Review Packet (Finished Work for the Owner to Review)
+
+| Trigger | File | Purpose |
+|---------|------|---------|
+| `review packet` | `~/.agents/skills/review-packet/SKILL.md` | Put one or more results in front of the owner as review cards |
+| `make a review page` | `~/.agents/skills/review-packet/SKILL.md` | Natural-language trigger |
+| `put this in front of me` | `~/.agents/skills/review-packet/SKILL.md` | Natural-language trigger |
+
+**Core Principle:** A review item is a decision for the owner, not a changelog line. Each card has evidence that opens in the browser with its pictures, a path to copy, and an answer box that saves by itself.
+
+**Activation Regex:** `(?i)\b(review\s+packet|make\s+a\s+review\s+page|put\s+this\s+in\s+front\s+of\s+me)\b`
+
+---
+
 ### Correspondence (Emails and Replies Drafted for the Owner)
 
 | Trigger | File | Purpose |
