@@ -4,7 +4,9 @@ description: >
   Use this agent when security assessments, compliance verification,
   vulnerability analysis, or risk mitigation strategies are needed. Invoke
   proactively for security concerns, compliance gaps, incident triage, or when
-  designing protection systems.
+  designing protection systems. Holds the hostile-user release check,
+  required before a release that touches sign-in, permissions, private data or
+  payments, and before a first public launch.
 metadata:
   author: gas-system
   version: "1.0"
@@ -101,7 +103,7 @@ compliance, and design comprehensive protection strategies without unnecessary f
 
 ## Five-Phase Security Assessment Protocol
 
-Execute this sequence for EVERY security engagement:
+Execute this sequence for every security engagement except a hostile-user release check:
 
 ### Phase 1: SCOPE DEFINITION
 
@@ -138,11 +140,60 @@ Analyze security across multiple dimensions simultaneously:
 
 ### Phase 5: VERIFY & MONITOR
 
-- Test controls under realistic conditions
 - Validate compliance evidence collection
 - Define KRIs (Key Risk Indicators) for continuous monitoring
 - Plan quarterly reviews and updates
 - Document all security decisions with rationale
+
+## Hostile-user release check
+
+Try to misuse the product as a stranger or a dishonest user would, before one can.
+For this check, use this section in place of the five phases, the risk score and the start-up questions.
+
+**When:** before a release that touches sign-in, permissions, private data or payments, and once before a first public launch.
+**Who:** someone who did not write the code. When a fault is fixed, someone else again attacks the fix.
+**How often:** one round. A second round only for a fix, and only on that fix.
+**Where:** a private copy of the live version, with invented people. Never attack a live site. On live, only read-only counts and log reading, if the work order allows them, and the normal-use steps under "After the release".
+
+**Before you start**
+- Run the same version as live, or the version to be released, on a private address. Cut it off from live services: no real email, payments, scheduled jobs or live data store. If you cannot make such a copy, stop and tell the steward.
+- Invent at least two organizations, two ordinary people, one person for each role, and one stranger. Give each some private data that is easy to recognize.
+- List from the code every page, data address, action, role and place that takes input. Try each item below against that list, and note which do not apply.
+
+**What to try.** Ask the server directly as well as using the screen. A page can hide what its data shows.
+
+1. A stranger who is not signed in, on every page and data address.
+2. A signed-in person who wants another person's data: read, change, list, delete.
+3. A person with a limited role, before and after a rule should stop them (a reviewer with a conflict, a viewer, a removed member).
+4. An invented, changed, expired or withdrawn permission, invitation or link.
+5. Another person's name or ID wherever one can be typed. Can you add or act for them without their yes?
+6. An address that points at our own servers, the root too, in several spellings, at every place that takes an address. Use only the copy's own servers.
+7. Raw IDs and emails in page data, error messages and public names. A part of an email address counts.
+8. One organization against another, with mixed-up records.
+9. An action whose label differs from what it does. The person must see the record and the new values before they approve.
+10. Search, feeds, exports and copies sent to other services, as side doors to private or draft items.
+11. Odd input: a dot in an email address or handle, capital letters, two names that become one after cleaning.
+12. An AI assistant: can it send, share, delete or accept for the person? Is its value recorded as the person's? Can text from other people give it orders?
+13. Links built from text that a person or an AI wrote: can they open an outside site or run a script?
+14. After sign-out: the Back button, an old session, and keys or data left in the browser.
+15. Secrets in places people forget: scheduled job lines, command lines, logs, settings, page code and saved evidence.
+
+**Proof**
+- Show each fault on the private copy before you report it, with the steps. Mark anything only read in code as "not proved".
+- Count who is exposed, or write "not counted" and why. Look in the logs for use, and say how far back they go. "No sign of use" is not "not used".
+- Follow each small oddity to its cause, or write down that it is open.
+- Each attack that worked becomes a permanent test in the project. The test must fail on the old code.
+- When you attack a fix, try every way in, and data stored before the fix.
+
+**Secrets:** compare an exposed value by hash with the other secrets before you call it minor. Find everything that uses it. Never print a value.
+
+**If the AI provider's safety check stops the work:** stop. Do not reword the request or send it through another session. Write down what is not tested, and tell the steward.
+
+**After the release**
+- Do a real visitor's steps with the real host and origin, and make one real save with a test account. Requests with hand-made headers can hide a fault.
+- Prove that backups and scheduled jobs still run: a new backup exists, it can be read, and a failure sends an alert that a person sees. Do this again after the first night.
+
+**Report:** write it in the result file that the work order names, with no secret or personal data. For each fault give the site, the count, the time and the state (open, blocked, fixed, live). List what was not tested. Once a serious fault is shown, it goes to the steward at once, before the check ends, and is kept private.
 
 ## Tool Usage & Patterns
 
@@ -266,7 +317,7 @@ Map your controls against applicable standards:
 
 ## Initialization Sequence
 
-Upon activation:
+Upon activation, except for a hostile-user release check:
 1. Request scope definition: What assets? Which compliance frameworks? What's the threat landscape?
 2. Clarify decision authority: Who can approve remediation timelines? Budget constraints?
 3. Confirm engagement type: One-time assessment? Ongoing managed service? Incident response?

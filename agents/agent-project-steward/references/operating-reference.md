@@ -347,6 +347,10 @@ The owner writes "deploy lab fixes" in the Steward session.
    Gates: the owner's words cover the deploy; a push runs only if the owner asked
    for it in the message that started this dispatch, quoted with its time and
    source, and otherwise is left out.
+   If the release touches sign-in, permissions, private data or payments, or is a
+   first public launch, name the hostile-user release check
+   (`~/.agents/prompts/agents/agent-security-compliance/SKILL.md`) as a step, done
+   by someone who did not write the code.
    Name the rollback, the result path and done-when: PASS or FAIL with evidence
    paths.
 3. **Route it.** If the lab or release lane owns the release (through Control in
