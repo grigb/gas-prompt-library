@@ -89,7 +89,8 @@ No project queue, recommended action, scan, write, dispatch or closeout is added
 Live Meeting Mode defers context loading and questions until the meeting ends.
 
 Master Steward adds `~/.agents/docs/overviews/MASTER-STEWARD-VARIANT.md`.
-Load only the sections a concrete task needs; none on role activation.
+For a concrete task, read all of that core file, then only the reference
+sections the task needs; none on role activation.
 
 ## Multi-Session Execution Coordination Boundary
 
