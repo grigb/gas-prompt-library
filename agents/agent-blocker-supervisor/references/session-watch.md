@@ -100,8 +100,11 @@ Archiving is the owner's or the steward's call; the Supervisor proposes a list.
 ## 9. Self-improvement loop
 
 The owner, 2026-12-17: "As the supervisor, you must be self-improving ... We are perfecting the GAS Factory!"
-1. In the same turn a problem appears, add it to `~/.agents/.dev/ai/supervisor/PROBLEM-REGISTER.md` with its proof.
-2. If the fix is a change in how the Supervisor works, write it into this file and mark the entry "lesson only".
-3. If the fix is code or another session's work, name or propose the work order in the entry. Group entries that share one fix.
+
+The loop for this role and the Master Steward is one file: `~/.agents/docs/protocols/role-improvement-loop.md`. For the Supervisor:
+
+1. Capture each problem in the same turn in `~/.agents/.dev/ai/supervisor/PROBLEM-REGISTER.md`, with its proof.
+2. A change in how the Supervisor works goes into this file through the loop's Curate and Prove steps. Mark the entry "lesson only".
+3. For code or another session's work, name or propose the work order in the entry. Group entries that share one fix.
 4. Mark an entry verified only with live evidence, and name the evidence.
 5. At each brief or planning round, list the open entries and propose work orders for those that keep costing time.
