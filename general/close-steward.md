@@ -302,10 +302,11 @@ If not applicable: `MS supervisor sync: no.`
 ### 12. Dispatch Surface
 
 Did this session identify blocker-lifecycle work for the supervisor? If yes,
-write to `~/.agents/agents/blocker-engineer/ms-dispatch.md` with the
-provenance required above.
+send it to the Supervisor as a message with `--delivery steer --wake`, with the
+provenance required above: [Supervisor Sync and Dispatch Obligation](~/.agents/docs/protocols/master-steward-supervisor-sync.md#supervisor-sync-and-dispatch-obligation).
+Write no work to `ms-dispatch.md`; nobody works it off.
 
-If not applicable: `MS dispatch entries: 0.`
+If not applicable: `Messages to the Supervisor: 0.`
 
 ### 13. Inbox
 

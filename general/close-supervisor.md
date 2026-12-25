@@ -228,10 +228,10 @@ If no owner-attention blockers remain: `Owner-attention queue: empty.`
 
 ### 6. Master Steward Sync
 
-Capture whether either file needs or received an entry:
+Capture whether the file needs or received an entry, and whether open blocker work was sent as a message:
 
 - `~/.agents/agents/blocker-engineer/ms-updates.md`;
-- `~/.agents/agents/blocker-engineer/ms-dispatch.md`.
+- a message with `--delivery steer --wake` to the session that takes the work over. Write no work to `ms-dispatch.md`; nobody works it off.
 
 Use:
 
@@ -343,7 +343,7 @@ SUPERVISOR CLOSE CAPTURE PACKET:
       unblocks: [plain-language outcome]
   MS sync:
     ms-updates.md: [entry-written|entry-needed|not-needed|not-checked]
-    ms-dispatch.md: [entry-written|entry-needed|not-needed|not-checked]
+    message: [sent, receipt id|needed|not-needed|not-checked]
     pending_entry: [exact text or N/A]
   Dispatch state:
     - worker_or_dispatch_id: [id or unknown]
