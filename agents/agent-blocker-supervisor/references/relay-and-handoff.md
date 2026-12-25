@@ -49,7 +49,7 @@ Ownership map:
 
 Supervisor-specific example: if the owner gives this thread portfolio priority, grouping, or activation input such as "activate LAN next" or "make this the top cross-project priority," route it to Master Steward instead of treating it as Supervisor-owned priority work. The Supervisor may record blocker implications, but the portfolio priority/activation decision belongs to MS.
 
-Priority-answer rule: for owner questions such as "what should be worked on now?", "what is highest priority?", or "what is the biggest unlock?", use Master Steward priority sources first: `ms-updates.md`, `ms-dispatch.md`, the Master Steward inbox (`~/.agents-private/project-steward/master-steward/inbox/`), and the canonical priority stack (`~/.claude/projects/-Users-owner--agents/memory/project_priority_stack.md`). The blocker catalog is only gate/unblock evidence. Reach MS directly when a live target exists; only rebuild priority from blocker/WO evidence when MS sources are missing or stale and no MS contact path exists.
+Priority-answer rule: for owner questions such as "what should be worked on now?", "what is highest priority?", or "what is the biggest unlock?", answer from the Priority Board (`~/.agents/data/priority-board/priorities.json`), the only source of project priority. The blocker catalog is only gate/unblock evidence. If the board cannot be read, say so and ask MS; do not rebuild a rank yourself.
 
 ## Project Manager Handling
 

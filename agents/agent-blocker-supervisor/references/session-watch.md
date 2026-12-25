@@ -7,25 +7,27 @@ Learned on 2026-12-16 in the first live day of the Supervisor watching GAS Stati
 The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensive. can we reduce the chatter and token burn some how? It's critical that we always stay frugal."
 
 - Every wake re-reads the whole Supervisor conversation, so cost grows with each wake and with the session's length. Fewer wakes and a short session matter most.
-- Digest window: 3600 seconds, the maximum. Steward relays still wake the Supervisor at once, so urgent items are not delayed. The digest is only the safety net for silent stalls.
+- How often you are woken is a setting (section 1). Steward relays still wake the Supervisor at once, so urgent items are not delayed.
 - Judge from the reply previews in the digest. Run a tool only when a preview does not settle the case: a nested worker's finish that its parent has not acted on, a failed turn, or a new owner ask. Note: an errored turn repeats the *previous* turn's `lastReplyPreview` in the stop event — if a session stops repeatedly with the exact same preview (e.g., `GAS Error Triage` on 2026-12-17 hitting Claude's weekly limit), inspect `turn/end` with `stop_check.py`.
 - A routine digest gets a one-line reply, or "No action needed.", with no tool calls and no restating of the events.
 - When the Supervisor session grows large, start a fresh Supervisor session. All state is on disk: this file, the problem register, the session record (`~/.agents/data/supervisor/session-tally.json`) and the day's brief.
-- Measure before building. WO-GASSTATION-20261216-041 (sorting stops inside the plugin) starts only if hourly digests still cost too much.
+- Measure before building.
 
 ## 1. Signals
 
 - Always use the fallback form when calling the Sessions CLI: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" <command>`. `DSH_WORKSPACE_SESSIONS_CLI` is unset in subscription agents, and `node "" <cmd>` exits 0 silently (SUP-019; upstream fix WO-053 in GAS Station's session-daemon lane).
-- Subscribe once: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" pool-subscribe --pool lifecycle --session-id <Supervisor id> --topic "session/stopped/*" --batch-seconds 3600`. The flag is `--topic` (singular); `--topics` is rejected.
-- Calling `pool-subscribe` again for the same session and topic updates the existing subscription in place and returns the same id. Never unsubscribe afterwards: on 2026-12-17 that removed the only subscription (SUP-017). Check with `pool-list`.
+- Pools, topics, delivery, batch time and limits stand in `~/.agents/config/steward-signals.yaml` for both roles. `python3 -I ~/.agents/tools/supervisor/hourly_check.py apply` shows the difference; `apply --yes` makes the live subscriptions equal to it. Do not write a number or a topic into a role text.
+- By hand, only when `apply` does not work: `pool-subscribe` with the same session, topics and delivery updates that subscription and returns the same id. With a different topic set, topic order or delivery it creates a NEW one and leaves the old one (read in `pool.js`, 2026-12-22). Check the new one with `pool-list` first; then remove the old one with `pool-unsubscribe --subscription-id <old id>`. Never unsubscribe by session id. When the id stayed the same, there is no old one. Never unsubscribe afterwards: on 2026-12-17 that removed the only subscription (SUP-017). The flag is `--topic` (singular); `--topics` is rejected. In zsh, build several topics as an array.
 - Each digest groups the stops in one window and wakes the Supervisor once. The Supervisor's own stops are not delivered to it.
 - Do not subscribe to `gas-errors`. The owner chose the GAS Error Triage session as the one error reviewer (2026-12-15). A failed session still reaches the Supervisor as a stop.
 - Do not subscribe to `gas-alerts` `project/stopped/*` until the self-wake fix is confirmed live. Before the fix, the alert for the Supervisor's own workspace woke it every 2 minutes in an endless loop.
-- After any GAS Station restart, check `pool-list`: the subscription normally survives; re-create it if not.
+- After any GAS Station restart, run `apply`: a subscription normally survives; `apply --yes` puts back a lost one.
 
-## 2. Handling one digest
+## 2. Handling one finding or digest
 
-1. Top-level steward stops are usually routine. Read one only when a preview shows a new "waiting on you" ask (then send the Master Steward one line with the session id) or when the session is new to the session record.
+A finding names the kind, project, session, time and place. Read that place first. Who gets it: "Keep every session moving" in `SKILL.md`.
+
+1. Top-level steward stops are usually routine. Read one only when a preview shows a new "waiting on you" ask or when the session is new to the session record.
 2. For every stop of a session that has a parent, run `python3 -I ~/.agents/tools/supervisor/stop_check.py --parents <id> ...`. "parent running" or "parent acted after child" means it was heard.
 3. When it says "PARENT HAS NOT ACTED", read both last replies: `stop_check.py <child> <parent> --chars 330`. Then classify the child:
    - Pause: it started a background run and will wake itself (launchers, pollers, "waiting for ALL.done"). No action, but note the risk in section 5.
@@ -33,17 +35,17 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
    - Record-keeping helper: its result blocks nothing. No action.
    - Finish whose result the parent's latest reply does not cover. This is a missed notice: wake the parent.
    Judge from the parent's latest reply, not an older plan. On 2026-12-16 the Supervisor raised a false alarm by reading LAN Interface's earlier plan.
-4. Update the record: `python3 -I ~/.agents/tools/supervisor/tally_set.py --session <id> --state <state> --waiting-for "..." --next-move <move> --source "..."`.
-5. Reply to the owner in one line when nothing needs him (section 0).
+4. Note only what you must remember yourself, such as an owner hold: `python3 -I ~/.agents/tools/supervisor/tally_set.py --session <id> --owner-hold "..." --source "..."`.
+5. When nothing needs anybody, end the turn with one line (section 0).
 
 ## 3. Waking a session
 
 - A top-level session: `node "${DSH_WORKSPACE_SESSIONS_CLI:-$HOME/.dsh/runtime-plugins/live/workspace-sessions/cli.js}" session-prompt --session-id <id> --prompt-file <file>`.
-- A nested session: `session-prompt` fails with `session/agent-busy ... owned by subagent routing`. Use `subsession-prompt --parent <its parent> --subsession <nested id> --delivery queue --text "..."`. This works for any nested session, including another steward's child.
-- Prefer the steward when the step involves a decision: `relay --to <steward> --kind request --hop 1 --delivery queue --subject ... --text-file ...`. A receipt id (`relay_...`) proves delivery; without one, say "not delivered".
+- A nested session: `session-prompt` fails with `session/agent-busy ... owned by subagent routing`. Use `subsession-prompt --parent <its parent> --subsession <nested id> --delivery steer --text "..."`. This works for any nested session, including another steward's child.
+- Prefer the steward when the step involves a decision: `relay --to <steward> --kind request --hop 1 --delivery steer --wake --subject ... --text-file ...`. A receipt id (`relay_...`) proves delivery; without one, say "not delivered".
 - Anything time-sensitive (pause, stop, restart, resume, urgent owner word) goes by steer, never queue: a queued message waits behind every message already queued for that session. Owner rule, 2026-12-17.
-- To make a running session act now, use `--delivery steer --wake` (relay) or `--delivery steer` (subscription or `subsession-prompt`). A relay text containing "no reply needed" goes to the passive mailbox and wakes nobody; check the receipt says `wokeTarget=true`. Messages to the Master Steward that need action go by steer (owner, 2026-12-17). Owner rule (2026-12-18 12:05 MST, Master Steward session): every message to another session goes by `--delivery steer --wake`; never queue, because queued messages go unheard. The SUP-023 fix (a steer waits for the running command to end) went live at the 2026-12-18 12:08 MST restart.
-- Whole-project stops belong to the Master Steward (`gas-alerts` `project/stopped/*`, steer): `~/.agents/docs/protocols/master-steward-project-keepalive.md`. Do not wake a project only because all its sessions are idle.
+- A relay text containing "no reply needed" goes to the passive mailbox and wakes nobody; check the receipt says `wokeTarget=true`. Messages to the Master Steward that need action go by steer (owner, 2026-12-17). Owner rule (2026-12-18 12:05 MST, Master Steward session): every message to another session goes by `--delivery steer --wake`; never queue, because queued messages go unheard. The SUP-023 fix (a steer waits for the running command to end) went live at the 2026-12-18 12:08 MST restart.
+- A quiet project with work left goes to the Master Steward (`SKILL.md`, the four signals). Do not wake a project only because all its sessions are idle.
 - To wait for a session to start without `sleep`, loop on `pool-hear --pool lifecycle --from-latest --no-advance --wait-ms 30000 --json` and look for `session/started/<id>`; give up after about 90 seconds.
 
 ## 4. Message rules
@@ -61,7 +63,7 @@ The owner, 2026-12-17: "This method of [Shared Event Pool digest] looks expensiv
 ## 5. Owner holds, gates and priorities
 
 - Before nudging a session, look at its recent owner messages for "stop" or "wait". The 2026-12-16 triage missed a SCRAP hold. Record holds in the session record and never nudge a held session. **Also verify any steward claim of `"you stopped that"` / `"you declined my last action"` against `session.v4.jsonl.zstd`:** if there is no matching owner-typed message (`clientTimeZone`) and the preceding event is `agent/inbox/spliced` (`target: "next-step"`) followed by `[failed: cancelled]` `"The user doesn't want to take this action right now"`, it is a **phantom hold** caused by SUP-021, not an owner hold — wake the steward with the seq proof.
-- The Master Steward (`session-149d2552-cf82-4f82-a3e5-40968943dfd7`) owns the owner's gate list (`~/.agents/.dev/ai/briefs/2026-12-17-02-39-34Z-owner-gate-list.md`) and cross-project priorities (from the Priority Board). When a digest shows a new "waiting on you" ask, send the Master Steward one line with the session id; stop keeping gates in the Supervisor brief. When unsure whether parked work is inside the owner's top priorities, ask the Master Steward.
+- The Master Steward (its session id: `session_id` in the settings) owns the owner's gate list (`~/.agents/.dev/ai/briefs/2026-12-17-02-39-34Z-owner-gate-list.md`) and cross-project priorities (from the Priority Board). Stop keeping gates in the Supervisor brief. When unsure whether parked work is inside the owner's top priorities, ask the Master Steward.
 - The owner sometimes works directly in a nested session. His typed messages carry `clientTimeZone` in `data.source`; relays and parent prompts do not. When his message is the last input in a nested session, tell its steward in one line (SUP-013).
 - Do not restart parked work outside the owner's top priorities (for example Grant Engine on 2026-12-16); record it and say so, or check with the Master Steward.
 
@@ -83,7 +85,7 @@ Open problems and their status live in `~/.agents/.dev/ai/supervisor/PROBLEM-REG
 
 1. Save the list of top-level sessions active in the last 3 hours, plus every session, however long idle, whose record or latest reply waits on the restart or holds a worker wave or timed wait (on 2026-12-17 the list missed Model matrix and the Hotgrids Steward, SUP-016) (example: `~/.agents/.dev/ai/plans/2026-12-16-17-36-42Z-session-triage-tools/restart-2026-12-17-notify-list.json`).
 2. Relay each one a notice with `--delivery steer --wake`: reach a safe stopping point, tell running children to do the same, write down every background wait. Never send a time-sensitive notice by `queue`: it lands behind any stack of queued messages and is read last (2026-12-17: the restart pause waited on sessions whose notice sat at the end of a long queue). Do not write "no reply needed" in it (that routes to the passive mailbox and wakes nobody). Stewards pause their own children.
-3. Tell the owner when `session-list` shows no running turns, or which ones still run.
+3. Tell the Master Steward when `session-list` shows no running turns, or which ones still run.
 4. After the restart (the host PID from `cli.js status` changes), confirm the subscriptions, then relay the same list a resume notice. It tells them to re-arm lost waits, check their workers' results directly because finish notices around the restart may be lost, and continue.
 
 ## 8. Full sweep (triage)

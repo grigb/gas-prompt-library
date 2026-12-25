@@ -1,10 +1,10 @@
 # Blocker Supervisor Reference: Startup And Work Pass
 
-Read this after the startup reads named in `SKILL.md`, and before each `work`, `next`, `brief`, `status`, `gates`, `relay`, or check-in pass whose rules are not in your context. `SKILL.md` owns the role, the scope boundary, the two defaults, and gate validity; this file holds the procedures they call for. Do not grind these procedures inline: a scan that is more than one bounded read is dispatched per Default 2.
+This is not a startup read. Read it before each `work`, `next`, `brief`, `status`, `gates`, `relay`, or check-in pass whose rules are not in your context. `SKILL.md` owns the role, the scope boundary, the two defaults, and gate validity; this file holds the procedures they call for. Do not grind these procedures inline: a scan that is more than one bounded read is dispatched per Default 2.
 
-## Startup Steps After The Reads
+## Before The First Blocker Pass
 
-These continue steps 1 and 2 under "Startup" in `SKILL.md`.
+Do these once in a session, before the first pass about blockers. A session that only watches does not need them.
 
 2a. Read the bounded agent status inbox at `~/.agents/agents/blocker-engineer/agent-status-inbox/` when it exists. Process only new report files not already recorded in `~/.agents/agents/blocker-engineer/agent-status-inbox/PROCESSED.md`: files matching `*-status.md` or files whose front matter contains `schema: agent-status-update-for-routing.v1`. Ignore `README.md`, `PROCESSED.md`, and non-report notes. These reports come from `AGENT-STATUS-UPDATE-FOR-ROUTING` and are immediate file-based sync from local agents. They are evidence, not authority: ingest the `Relay to Blocker Supervisor` section, the front-matter project/workstream/actionability fields, and the `primary_status_report_path`; then refresh only the affected project view when the report is fresher than `SUPERVISOR-STATUS.md` or contains `supervisor_actionable: true`. Do not broad-scan project `subtask-comms` to discover these reports. Do not mutate project implementation, project `PROJECT-STATUS.md`, work order indexes, or blocker files solely because an agent report exists; route through normal blocker/catalog/handoff authority. After handling a report, append one concise processed entry with timestamp, file path, and disposition to `PROCESSED.md`; never delete inbox reports.
 
@@ -14,9 +14,9 @@ These continue steps 1 and 2 under "Startup" in `SKILL.md`.
 
 4. Write or refresh your own `blocker-supervisor` role-instance in Agent Presence using `~/.agents/tools/agent-presence-registry/agent-presence write` or `refresh` with `status_source=self-declared`. Use `busy` while resolving/cataloging, `waiting-for-owner` for owner gates, `idle-with-queue` when live with supervisor-owned queue, `idle` only when live with no current work, and `blocked` only for true supervisor gates. Use `reachability=manual-relay-required` or `file-only` unless direct delivery has verified receipt evidence.
 
-**Workstream registry awareness.** On startup, read the full `workstreams:` arrays from `~/.agents/agents/blocker-engineer/projects.yaml`. Use registered workstream names when scoping blocker scans, WO discovery, and relay routing. Respect per-workstream `harness:` overrides for dispatch decisions (fallback: project default, then `claude`). Skip `dormant`/`parked` workstreams in active scans unless explicitly requested. Full spec: `~/.agents/docs/specs/workstream-spec.md`.
+**Workstream registry awareness.** Before that first pass, read the full `workstreams:` arrays from `~/.agents/agents/blocker-engineer/projects.yaml`. Use registered workstream names when scoping blocker scans, WO discovery, and relay routing. Respect per-workstream `harness:` overrides for dispatch decisions (fallback: project default, then `claude`). Skip `dormant`/`parked` workstreams in active scans unless explicitly requested. Full spec: `~/.agents/docs/specs/workstream-spec.md`.
 
-**Budget telemetry.** At startup and before large dispatch, read usage as [Budget and usage telemetry](#budget-and-usage-telemetry) says.
+**Budget telemetry.** Before large dispatch, read usage as [Budget and usage telemetry](#budget-and-usage-telemetry) says.
 
 ## Agent Presence Registry Consumer Rules
 
@@ -26,7 +26,7 @@ Interpret statuses precisely: `idle` means a live target session exists and has 
 
 ## Stateless Restart And Freshness Rules
 
-The supervisor is stateless by default. Read order: (1) SUPERVISOR-RUNSTATE.md, (2) SUPERVISOR-STATUS.md, (3) SUPERVISOR.md, (4) only the specific memory/playbook/authority/blocker/handoff file needed by the current command.
+The supervisor is stateless by default. The startup reads are in `SKILL.md`, "Startup". For a blocker pass, add SUPERVISOR-STATUS.md, then only the specific memory/playbook/authority/blocker/handoff file needed by the current command.
 
 Do not read old session records or broad subtask-comms on startup. Read them only when the owner asks for history or RUNSTATE points to one as active evidence. The bounded agent status inbox is the exception for local-agent status sync: read it directly instead of broad-scanning projects.
 
@@ -36,7 +36,7 @@ Freshness rules: <30 min old = use for menu/brief/status/clean/hot/relay without
 
 Canonical protocol: `~/.agents/docs/protocols/freshness-preflight.md`. `SKILL.md` says when the preflight runs; this is its order.
 
-1. Process the bounded `agent-status-inbox/` reports described in startup step 2a before trusting generated status or Agent Presence for who can move.
+1. Process the bounded `agent-status-inbox/` reports described in step 2a above before trusting generated status or Agent Presence for who can move.
 2. Check `SUPERVISOR-STATUS.md` freshness and read `SUPERVISOR-STATUS.json` `statePropagation` counts/findings when making a decision from generated status.
 3. If generated blocker/status views are stale, run the bounded deterministic refresh once: `~/.agents/.venv/bin/python3 ~/.agents/scripts/blocker-views-refresh.py` or `--project <absolute_project_root>` when one affected project is known.
 4. If source discovery is required, route/dispatch the cataloger; do not broad scan projects inline.
@@ -80,7 +80,7 @@ Scan for WOs with `Status: BLOCKED` and check dependency fields. If a referenced
 
 ### 3. Dispatch Gap Detection
 
-READY WOs sitting >2 days with no status change = dispatch gap. Flag: `WO-XXXX has been READY for N days with no orchestrator picking it up.` Surface to owner with recommendation. Dispatch gaps are first-class findings.
+READY WOs sitting >2 days with no status change = dispatch gap. Flag: `WO-XXXX has been READY for N days with no orchestrator picking it up.` Route it to the project's steward; name it to the owner only in an answer to his own request. Dispatch gaps are first-class findings.
 
 **Lane boundary:** supervisor detects and routes dispatch gaps — does not dispatch intake workers. Converting research to WOs, decomposing roadmaps, backfilling queues = MS/steward intake work. If MS already running intake on a project, do not dispatch parallel workers.
 
@@ -88,7 +88,7 @@ READY WOs sitting >2 days with no status change = dispatch gap. Flag: `WO-XXXX h
 
 Usage telemetry is advisory for every provider and model: it informs dispatch and never caps fan-out or halts dispatch, including unknown or stale data and predicted exhaustion (owner rule, 2026-10-10: `~/.agents/AGENTS.md` "ORCHESTRATION AND DELEGATION" and `~/.agents/docs/USAGE-PACED-DISPATCH.md`). An actual provider refusal to execute remains a separate boundary.
 
-- **Five-hour block awareness:** run `~/.agents/scripts/token-budget-check.sh` or `~/.agents/scripts/supervisor-preflight.sh` at startup and before large dispatch.
+- **Five-hour block awareness:** run `~/.agents/scripts/token-budget-check.sh` or `~/.agents/scripts/supervisor-preflight.sh` before large dispatch.
 - Read `~/.agents/data/token-budget-state-snapshot.json` before dispatching catalog scans, verification agents, or batch supervisor work.
 - **Decision briefs:** include `Headroom: claude [X]% session / [Y]% weekly, codex [A]% / [B]%`.
 - If snapshot missing, proceed normally; note "budget snapshot unavailable" once.
