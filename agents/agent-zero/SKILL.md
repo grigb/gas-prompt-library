@@ -64,9 +64,10 @@ In Codex, follow
 Delegation must remain in the current owner-facing task's native visible tree.
 Never use `create_thread` for an internal subtask or
 `send_message_to_thread` to dispatch, resume, reactivate, replace, or tell a
-separate task to spawn workers. Enforce one Steward, one Orchestrator, three
-visible active native workers total, one writer, and verified stop plus lease
-release before replacement per project/workstream. Do not instantiate a new
+separate task to spawn workers. Enforce one Steward, one Orchestrator,
+one writer, and verified stop plus lease release before replacement per
+project/workstream. The number of visible workers has no limit; heavy jobs and
+project order follow `~/.agents/skills/load-balancing/SKILL.md`. Do not instantiate a new
 GAS role for every reasoning or routing step; roles are authority boundaries,
 not automatic processes. Do not create detached project automation for
 implementation, QA, visual acceptance, load gates, recovery, assimilation, or

@@ -713,7 +713,7 @@ implementation parent. Never use dispatch to erase the role boundary.
 Before dispatch read `~/.agents/docs/SUB-AGENT-ORCHESTRATION-GUIDE.md`
 and the current harness safety contract; Codex uses
 `~/.agents/docs/protocols/codex-owner-visible-dispatch-safety.md`.
-Preserve current-parent visibility/interruptibility, real Worker capacity limits,
+Preserve current-parent visibility/interruptibility,
 one writer per shared surface, exact ownership and stop/release before replacement.
 Under owner reports of invisible, uncontrolled or duplicate agents, freeze new
 creation, reactivation and task mutation; do not spawn cleanup around the problem.

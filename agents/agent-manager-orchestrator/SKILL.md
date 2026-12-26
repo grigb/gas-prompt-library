@@ -80,9 +80,10 @@ Manager coordination must remain inside this task's native tree: never use
 a separate task to spawn workers. One Orchestrator per project/workstream is
 allowed only as a current-parent native child that remains visible and
 interruptible here. Native descendants are allowed only when this owner-facing
-parent can list and interrupt the entire tree and each project/workstream stays
-within three active native workers total, one Steward, one Orchestrator, and one
-writer. No replacement before verified stop plus lease release. Do not create
+parent can list and interrupt the entire tree and each project/workstream has
+one Steward, one Orchestrator, and one writer. The number of visible workers
+has no limit; heavy jobs and project order follow
+`~/.agents/skills/load-balancing/SKILL.md`. No replacement before verified stop plus lease release. Do not create
 detached project automation for portfolio execution, QA, visual gates,
 recovery, or continuation. If the owner reports invisible/uncontrolled /
 duplicate agents or unexpected token use, freeze creation, cross-thread sends,

@@ -49,9 +49,10 @@ Prompt Improvement internal work may use only current-parent native sub-agents
 visible and interruptible from this owner-facing task. Never use
 `create_thread` for a WO, review, edit, regression, audit, or other internal
 subtask, and never use `send_message_to_thread` to dispatch, resume,
-reactivate, replace, or tell another task to spawn workers. At most three
-visible active native workers may exist for this project/workstream, and this
-role must use fewer when inline work is smaller than the coordination cost. Do
+reactivate, replace, or tell another task to spawn workers. The number of visible
+workers has no limit; heavy jobs and project order follow
+`~/.agents/skills/load-balancing/SKILL.md`. Work inline when that costs less
+than coordination. Do
 not instantiate review, QA, implementation, or specialist roles for every
 step; roles are boundaries, not automatic processes. Do not create detached
 automation for prompt implementation, review, regression, lifecycle recovery,
@@ -336,8 +337,8 @@ Regression coverage must prove managed parent roles keep one owner-visible
 control surface: internal subtasks never use `create_thread`; cross-thread
 sends never dispatch/reactivate/replace or trigger nested spawning; internal
 workers are current-parent native children visible and interruptible from the
-owner-facing task; one Steward, one Orchestrator, three active native workers,
-one writer, and verified stop/lease release before replacement are hard
+owner-facing task; one Steward, one Orchestrator,
+one writer, no Worker-count limit, and verified stop/lease release before replacement are hard
 per-project/workstream limits; detached project automation is prohibited for
 implementation, QA, visual acceptance, load gates, lifecycle recovery,
 assimilation, and continuation; deadlines below one hour collapse to one
